@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import { ArrowUpRight, Flame } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { SwapCard } from "@/components/SwapCard";
 import { SHIB_ETHEREUM } from "@/lib/tokens";
-import { router, vault } from "@/lib/shib-route";
+import { VaultStats } from "./VaultStats";
 
 export const metadata = { title: "SHIB Burn Vault | HOJSWAP" };
 
@@ -15,17 +15,7 @@ export default function ShibPage() {
         <p className="text-xs font-semibold uppercase tracking-[.22em] text-amber-300">House of Joshi · Ethereum</p>
         <h1 className="mt-5 text-5xl font-semibold tracking-tight sm:text-6xl">SHIB Burn Vault</h1>
         <p className="mt-5 max-w-lg leading-7 text-white/70">The vault burns SHIB collected through deposits. On eligible Ethereum swaps, the 1% House fee funds the burn. There’s no extra burn charge.</p>
-        <div className="relative mt-7 overflow-hidden rounded-3xl border border-orange-300/20 bg-[radial-gradient(ellipse_at_top_right,#57200c,#181313_65%)] p-6">
-          <Flame aria-hidden className="absolute -right-4 -top-4 size-36 text-orange-400/20" strokeWidth={1.2} />
-          <p className="text-xs font-semibold uppercase tracking-widest text-orange-300">Vault · {router && vault ? "Ethereum" : "Awaiting deployment"}</p>
-          <h2 className="mt-4 text-3xl font-semibold">180 days of burns</h2>
-          <p className="relative mt-3 text-sm leading-6 text-white/75">{router && vault ? "Look for “SHIB burn fee” on SHIB swaps with ETH, WETH, USDC or BONE. Only quotes with that label fund the vault." : "The vault is not live yet. Current swaps use standard fees and do not fund burns."}</p>
-          <dl className="mt-6 grid grid-cols-3 gap-2 border-t border-white/10 pt-4">
-            {["Collected", "Pending burn", "Burned"].map(label => (
-              <div key={label}><dt className="text-xs text-white/60">{label}</dt><dd className="mt-1">— <small>SHIB</small></dd></div>
-            ))}
-          </dl>
-        </div>
+        <VaultStats />
         <div className="mt-5 flex flex-wrap gap-5 text-sm text-amber-200">
           {([["SHIB contract", SHIB_ETHEREUM], ["Burn address", dead]] as const).map(([label, address]) => (
             <a key={label} className="flex items-center gap-1 hover:underline" href={`https://etherscan.io/address/${address}`} target="_blank" rel="noopener noreferrer">{label}<ArrowUpRight size={15}/></a>

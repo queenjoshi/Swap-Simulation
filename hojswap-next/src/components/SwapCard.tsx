@@ -1577,7 +1577,13 @@ function SwapCardInner({ shibHome = false }: { shibHome?: boolean }) {
                             </div>
                         )}
 
-                        {/* House fee row */}
+                        {shibHome && houseFeeFormatted && (
+                            <p className="text-xs leading-5 text-white/65">
+                                {(quote ?? price)?.shibVault
+                                    ? "The fee goes to the vault in SHIB. No extra burn charge."
+                                    : quote || price ? "Standard House fee. This swap does not fund a burn." : "Checking fee route…"}
+                            </p>
+                        )}
                         {houseFeeFormatted && (
                             <div className="flex items-center justify-between px-1 text-[11px] text-white/45">
                                 <span>{(quote ?? price)?.shibVault ? "SHIB burn fee" : "House fee"} <span className="text-white/30">(1%)</span></span>

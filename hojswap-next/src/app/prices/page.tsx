@@ -49,11 +49,9 @@ function marketChainName(chainId: number) {
 }
 
 function preferredLogo(tokens: Token[], market?: MarketRow) {
-  const tokenWithLogo = tokens.find(
-    (token): token is Token & { logo: string } =>
-      "logo" in token && typeof token.logo === "string" && token.logo.length > 0,
-  );
-  return tokenWithLogo?.logo ?? market?.image ?? FALLBACK_LOGOS[normalizeSymbol(tokens[0]?.symbol ?? "")];
+  return [...new Set([...tokens.map(token => token.logo), market?.image,
+    FALLBACK_LOGOS[normalizeSymbol(tokens[0]?.symbol ?? "")]]
+    .filter((logo): logo is string => typeof logo === "string" && !!logo.trim()))];
 }
 
 function formatMoney(value: number | null, compact = false) {
@@ -115,6 +113,7 @@ export default function PricesPage() {
   const [query, setQuery] = useState("");
   const [selectedChain, setSelectedChain] = useState<number | "all">(8453);
   const [providerTokens, setProviderTokens] = useState<Token[]>([]);
+  const [refreshId, setRefreshId] = useState(0);
   const [view, setView] = useState<ViewMode>("trending");
   const [watchlist, setWatchlist] = useState<string[]>([]);
   const [sort, setSort] = useState<{ key: SortKey; direction: "asc" | "desc" }>({
@@ -150,9 +149,10 @@ export default function PricesPage() {
         if (!controller.signal.aborted) console.error("Error loading priced token catalog:", reason);
       });
     return () => controller.abort();
-  }, [selectedChain]);
+  }, [selectedChain, refreshId]);
 
   async function loadMarket() {
+    setRefreshId(id => id + 1);
     setLoading(true);
     setError(null);
     try {
@@ -176,18 +176,18 @@ export default function PricesPage() {
     const marketBySymbol = new Map(market.map((row) => [normalizeSymbol(row.symbol), row]));
     const catalog = selectedChain === "all"
       ? supportedTokens
-      : [...supportedTokens.filter((token) => token.chainId === selectedChain), ...providerTokens];
+      : [...supportedTokens, ...providerTokens].filter(token => token.chainId === selectedChain);
     const grouped = new Map<string, Token[]>();
     for (const token of catalog) {
       const key = `${token.chainId}:${token.address?.toLowerCase() ?? token.symbol.toUpperCase()}`;
       const list = grouped.get(key) ?? [];
-      if (!list.some((existing) => existing.address?.toLowerCase() === token.address?.toLowerCase())) list.push(token);
+      list.push(token);
       grouped.set(key, list);
     }
 
     let result = [...grouped.entries()].map(([key, tokens]) => {
       const providerPrice = tokens.find((token) => token.priceUsd != null)?.priceUsd ?? null;
-      const market = marketBySymbol.get(normalizeSymbol(tokens[0].symbol));
+      const market = tokens[0].providerListed ? undefined : marketBySymbol.get(normalizeSymbol(tokens[0].symbol));
       const price = providerPrice == null ? market : {
         ...market,
         id: `provider:${key}`,

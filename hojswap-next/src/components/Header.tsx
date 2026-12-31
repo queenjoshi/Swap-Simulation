@@ -118,7 +118,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/8 bg-[rgba(11,11,13,0.84)] backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <img
             src="/logo.png"

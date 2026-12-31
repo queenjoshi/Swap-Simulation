@@ -14,25 +14,33 @@ export const vault = process.env.SHIB_BURN_VAULT;
 const abi = parseAbi(["function vault() view returns(address)", "function isActive() view returns(bool)",
   "function shib() view returns(address)", "function HOLDER() view returns(address)",
   "function totalCollected() view returns(uint256)", "function totalBurned() view returns(uint256)",
-  "function vaultBalance() view returns(uint256)"]);
+  "function pendingBurn() view returns(uint256)", "function endTime() view returns(uint256)",
+  "function finalized() view returns(bool)", "function vaultBalance() view returns(uint256)"]);
 
 export async function shibRoute(chain: number, from: string, to: string) {
   const sell = from.toLowerCase(), buy = to.toLowerCase();
   if (chain !== 1 || !(router || vault) || ![sell,buy].includes(shib) ||
       !pairs.includes(sell === shib ? buy : sell)) return null;
+  const state = await checkedVault();
+  if (!state.active) throw Error("Inactive SHIB vault");
+  return { router:state.router, vault:state.vault, buying: buy === shib, native: sell === eth, sell, buy };
+}
+
+export async function checkedVault() {
   if (!router || !vault || !isAddress(router) || !isAddress(vault) ||
       router === zeroAddress || vault === zeroAddress) throw Error("Invalid vault configuration");
-  const client = createPublicClient({ transport: http(process.env.SHIB_ETHEREUM_RPC || getRpcUrl(1)) });
+  const client = createPublicClient({ transport: http(process.env.SHIB_ETHEREUM_RPC || getRpcUrl(1), {timeout:6000,retryCount:1}) });
+  const blockNumber = await client.getBlockNumber();
   const [id, linked, target, token, active] = await Promise.all([
     client.getChainId(),
-    client.readContract({address:router, abi, functionName:"vault"}),
-    client.readContract({address:router, abi, functionName:"HOLDER"}),
-    client.readContract({address:vault, abi, functionName:"shib"}),
-    client.readContract({address:vault, abi, functionName:"isActive"}),
+    client.readContract({address:router, abi, blockNumber, functionName:"vault"}),
+    client.readContract({address:router, abi, blockNumber, functionName:"HOLDER"}),
+    client.readContract({address:vault, abi, blockNumber, functionName:"shib"}),
+    client.readContract({address:vault, abi, blockNumber, functionName:"isActive"}),
   ]);
   if (id !== 1 || linked.toLowerCase() !== vault.toLowerCase() || target.toLowerCase() !== holder ||
-      token.toLowerCase() !== shib || !active) throw Error("Inactive or mismatched SHIB vault");
-  return { router, vault, buying: buy === shib, native: sell === eth, sell, buy };
+      token.toLowerCase() !== shib) throw Error("Mismatched SHIB vault");
+  return {router,vault,active,blockNumber,client,abi};
 }
 
 export function prepareShib(data: {

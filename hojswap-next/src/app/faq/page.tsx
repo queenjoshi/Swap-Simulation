@@ -3,6 +3,14 @@ import Link from "next/link";
 
 const faqs = [
   {
+    question: "Does every SHIB swap fund a burn?",
+    answer: "No. Only a confirmed swap labeled “SHIB burn fee” sends its 1% fee to the vault. The fee comes from SHIB sold or SHIB received, never both. A standard House fee does not fund a burn.",
+  },
+  {
+    question: "How can I check the burn totals?",
+    answer: "Open SHIB Burn Vault to compare collected, pending and burned SHIB. Collected includes all recorded deposits, not just swaps. Burns transfer SHIB to the dead address. Never transfer tokens directly to the vault: they cannot be recovered or counted toward burns.",
+  },
+  {
     question: "How do Stellar XLM swaps work?",
     answer: "Select Stellar and connect Freighter on mainnet. XLM and Circle USDC quotes use Stellar path payments, which enforce the minimum received amount. Keep XLM for network fees and account reserves, and add Circle USDC's trustline before receiving it. Swap signing becomes available once the House Stellar fee wallet is configured; the 1% fee and swap are included in one transaction.",
   },

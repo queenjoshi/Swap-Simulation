@@ -23,6 +23,11 @@ export default function HowToSwapPage() {
       </div>
 
       <HowToSwap expanded />
+      <section className="mt-6 rounded-2xl border border-orange-300/20 bg-orange-400/5 p-5">
+        <h2 className="font-semibold text-orange-200">Swapping SHIB on Ethereum?</h2>
+        <p className="mt-2 text-sm leading-6 text-white/70">Choose ETH, WETH, USDC or BONE as the other token. Check the fee before signing: “SHIB burn fee” means the vault receives the 1% fee in SHIB. “House fee” means the swap does not fund a burn. Keep ETH for gas.</p>
+        <Link href="/shib" className="mt-3 inline-block text-sm text-amber-200 underline">Check vault status</Link>
+      </section>
 
       <div className="mt-6 text-center">
         <Link
