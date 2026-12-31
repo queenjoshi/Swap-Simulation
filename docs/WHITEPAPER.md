@@ -2,7 +2,7 @@
 
 ## Technical Whitepaper
 
-Version 1.0 - August 2026
+Version 1.1 - December 2026
 
 Website: https://swap.thehouseofjoshi.com  
 Repository: https://github.com/queenjoshi/Swap-Simulation  
@@ -12,7 +12,7 @@ X: https://x.com/thehouseofjoshi
 
 House of Joshi Swap is a non-custodial multichain swap and bridge interface designed to make on-chain asset exchange understandable, verifiable, and accessible from a single application. The system combines wallet-native transaction authorization, chain-aware token discovery, third-party liquidity routing, transaction simulation, minimum-output protection, and transparent fee handling.
 
-The application supports 21 configured EVM networks, a native Solana swap experience, and a distinct native XRP Ledger experience. House of Joshi Swap does not custody user funds, operate the underlying liquidity pools, or promise execution at a fixed price. Users retain control of their wallets and approve every transaction.
+The application supports 22 configured EVM networks, Stellar, a native Solana swap experience, and a distinct native XRP Ledger experience. House of Joshi Swap does not custody user funds, operate the underlying liquidity pools, or promise execution at a fixed price. Users retain control of their wallets and approve every transaction.
 
 This whitepaper explains the product architecture, deployed contracts, fee model, security controls, supported ecosystems, current limitations, and development roadmap. It is a technical product document, not an offer of securities or financial advice.
 
@@ -77,6 +77,8 @@ House of Joshi Swap is designed for a multichain environment. The complete curre
 | Berachain | 80094 | BERA | Swap network and deployed House router |
 | Scroll | 534352 | ETH | Swap network and deployed House router |
 | Zora | 7777777 | ETH | Token discovery and catalog |
+| Arc | 5042 | USDC | Registry-gated swaps |
+| Stellar | Native ledger | XLM | XLM and USDC path payments |
 | Solana | Native SVM - no EVM chain ID | SOL | Native Solana swap experience |
 | XRP Ledger | Native ledger - no EVM chain ID | XRP | Native XRPL swap experience |
 
@@ -292,15 +294,38 @@ For issued assets, the currency code and issuer together identify the asset. The
 
 ## 6. Fee model
 
-The House fee is 1% of the gross sell amount unless a future interface version clearly discloses a different fee before authorization.
+Standard EVM swaps charge a 1% House fee on the gross sell amount. Eligible Ethereum SHIB swaps use the SHIB side of the trade instead, as described below.
 
 For supported EVM router swaps, the fee is enforced in the same router transaction as execution. The contract emits the gross sell amount, fee amount, and resulting buy amount. Network gas, liquidity-provider fees, bridge fees, token taxes, and wallet-provider costs are separate from the House fee.
 
 For native XRP Ledger swaps, the current flow requests the disclosed 1% House fee in XRP after the swap has validated. The wallet displays the fee transaction for independent authorization. The native XRPL House destination currently configured by the application is `rUG7tHZ5sGCVxuhkAiL9fUqVFhki2Z6bVU`.
 
-The EVM fee destination currently configured by the application is `0x6736d2eA9807297F0e56967361B9410854B86a5f`.
+The standard EVM fee destination currently configured by the application is `0x6736d2eA9807297F0e56967361B9410854B86a5f`.
 
 House of Joshi Swap has no protocol token, token sale, mining program, yield promise, or token-based revenue entitlement described by this whitepaper.
+
+### 6.1 Ethereum SHIB burn campaign
+
+The dedicated router sends the entire 1% fee to the vault in SHIB instead of paying the treasury. This is not an extra charge. Only Ethereum mainnet SHIB paired with ETH, WETH, USDC or BONE qualifies in either direction. Bridges, other networks and standard House fee routes do not qualify.
+
+1. Visit https://swap.thehouseofjoshi.com/shib and check the campaign status. Connect on Ethereum and reserve ETH for gas.
+2. Select an eligible pair and amount. Confirm the quote says "SHIB burn fee" and review minimum output. Approve only the amount needed and confirm the swap.
+3. Inspect the confirmed Ethereum receipt on Etherscan. Match the router's SHIB payment to the vault with the vault's transfer to the dead address. Approval alone is not a swap.
+
+Selling 1,000,000 SHIB routes 990,000 to liquidity and 10,000 to the vault. Buying a gross 1,000,000 SHIB pays the user 990,000 and routes 10,000 to the vault. The fee rounds up to the smallest SHIB unit. The minimum output is net of this fee.
+
+### 6.2 Contracts and accounting
+
+- SHIB: 0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE
+- Router: 0x4939Ee4Dc1bb235d63881bD818E6D29Dc138199f
+- Vault: 0x21604e3C4487AAD795ccCC35f13B6C27a363eD16
+- Dead address: 0x000000000000000000000000000000000000dEaD
+
+Pending burn equals recorded deposits minus recorded burns. Anyone can call depositFee, so total collected includes non-router deposits. For swap-only reporting, match the source to the dedicated router and its Swap event. Never transfer tokens directly to the vault: they are excluded from accounting and permanently locked.
+
+The deployed threshold is one smallest unit. Every positive deposit triggers a transfer to the dead address in the same transaction, without waiting for the 3,600-second interval. This does not reduce ERC-20 totalSupply. The ownerless vault cannot be paused, upgraded or withdrawn from.
+
+The 180-day period ends June 29, 2027 at 12:38:35 UTC. Deposits and dedicated swaps then stop. Anyone may call finalize once to burn any recorded remainder. Continuing requires a new vault and router.
 
 ## 7. Wallets and custody
 
@@ -353,7 +378,7 @@ Roadmap items are goals, not guarantees. Features may change based on security, 
 
 ## 12. Conclusion
 
-House of Joshi Swap provides a single non-custodial interface for navigating swaps across 21 configured EVM networks, Solana, and the native XRP Ledger. Its architecture combines third-party liquidity discovery with chain-specific wallet authorization, transparent fees, minimum-output protection, and public transaction verification.
+House of Joshi Swap provides a single non-custodial interface for navigating swaps across 22 configured EVM networks, Stellar, Solana, and the native XRP Ledger. Its architecture combines third-party liquidity discovery with chain-specific wallet authorization, transparent fees, minimum-output protection, and public transaction verification.
 
 The project prioritizes clear network identity, user-controlled signatures, and verifiable configuration. It does not eliminate the risks of digital assets or third-party protocols. Users should independently evaluate every token, route, contract, issuer, and wallet request before transacting.
 

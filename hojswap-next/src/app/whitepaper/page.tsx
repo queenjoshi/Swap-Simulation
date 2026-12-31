@@ -15,7 +15,7 @@ export default function WhitepaperPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <section className="overflow-hidden rounded-3xl border border-[rgba(212,175,55,0.22)] bg-[linear-gradient(145deg,rgba(212,175,55,0.09),rgba(255,255,255,0.025)_45%,rgba(0,0,0,0.18))] p-6 shadow-2xl shadow-black/20 sm:p-9">
         <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-[rgba(226,190,72,0.86)]">
-          Project documentation
+          Version 1.1 · December 2026
         </p>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
@@ -50,9 +50,9 @@ export default function WhitepaperPage() {
 
       <section className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          ["12 pages", "Technical product documentation"],
+          ["SHIB vault", "Ethereum contracts and burn accounting · §6"],
           ["25 app networks", "22 EVM networks plus Solana, Stellar and XRPL"],
-          ["Transparent fees", "Current 1% House fee model"],
+          ["Transparent fees", "1% in SHIB on eligible burn routes"],
           ["No protocol token", "No token sale or yield promise"],
         ].map(([title, description]) => (
           <div key={title} className="rounded-2xl border border-white/8 bg-white/[0.025] p-5">
@@ -62,11 +62,12 @@ export default function WhitepaperPage() {
         ))}
       </section>
 
+      <Link href="/shib#burn-guide" className="mt-6 block text-sm text-orange-200 underline">Follow the SHIB burn guide and verify a receipt →</Link>
       <section className="mt-7 overflow-hidden rounded-3xl border border-white/10 bg-[#111114]">
         <div className="flex flex-col gap-3 border-b border-white/8 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="hoj-display text-xl font-semibold text-white/90">Read online</h2>
-            <p className="mt-1 text-sm text-white/45">Version 1.0 - August 2026</p>
+            <p className="mt-1 text-sm text-white/45">Version 1.1 · December 2026 · 13 pages</p>
           </div>
           <Link href="/terms" className="text-sm text-[#dfbd51] transition hover:text-[#f4d776]">
             Terms of Service

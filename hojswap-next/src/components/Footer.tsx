@@ -64,6 +64,7 @@ const HOUSE_LINKS = [
   { label: "FAQ", href: "/faq" },
   { label: "Contact", href: "/contact" },
   { label: "Whitepaper", href: "/whitepaper" },
+  { label: "SHIB burn guide", href: "/shib#burn-guide" },
   { label: "Terms", href: "/terms" },
   { label: "Privacy", href: "/privacy" },
 ];

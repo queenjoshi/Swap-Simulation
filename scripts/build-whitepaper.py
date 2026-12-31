@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs" / "WHITEPAPER.md"
 OUTPUT = ROOT / "output" / "pdf" / "house-of-joshi-swap-whitepaper.pdf"
 PUBLIC_OUTPUT = ROOT / "hojswap-next" / "public" / "house-of-joshi-swap-whitepaper.pdf"
-LOGO = Path("/Users/anshujoshi/Downloads/HOJ Logo.PNG")
+LOGO = ROOT / "hojswap-next" / "public" / "logo.png"
 
 GOLD = colors.HexColor("#D6A928")
 PALE_GOLD = colors.HexColor("#F5E8B4")
@@ -63,7 +63,7 @@ class NumberedDocTemplate(BaseDocTemplate):
             canvas.setFont("Helvetica", 8)
             canvas.drawRightString(A4[0] - 22 * mm, A4[1] - 14 * mm, "TECHNICAL WHITEPAPER")
             canvas.line(22 * mm, 16 * mm, A4[0] - 22 * mm, 16 * mm)
-            canvas.drawString(22 * mm, 11 * mm, "Version 1.0 - August 2026")
+            canvas.drawString(22 * mm, 11 * mm, "Version 1.1 - December 2026")
             canvas.drawRightString(A4[0] - 22 * mm, 11 * mm, str(doc.page))
         canvas.restoreState()
 
@@ -189,7 +189,7 @@ def build_story(markdown):
             Spacer(1, 5 * mm),
             Paragraph("TECHNICAL WHITEPAPER", cover_subtitle),
             Spacer(1, 13 * mm),
-            Paragraph("Version 1.0 - August 2026", cover_meta),
+            Paragraph("Version 1.1 - December 2026", cover_meta),
             Spacer(1, 5 * mm),
             Paragraph("swap.thehouseofjoshi.com", cover_meta),
             Spacer(1, 26 * mm),
@@ -201,7 +201,7 @@ def build_story(markdown):
     i = 0
     while i < len(lines):
         line = lines[i].strip()
-        if not line or line in {"# House of Joshi Swap", "## Technical Whitepaper"} or line.startswith("Version 1.0") or line.startswith("Website:") or line.startswith("Repository:") or line.startswith("X:"):
+        if not line or line in {"# House of Joshi Swap", "## Technical Whitepaper"} or line.startswith("Version ") or line.startswith("Website:") or line.startswith("Repository:") or line.startswith("X:"):
             i += 1
             continue
         if line.startswith("| "):
@@ -243,7 +243,7 @@ def main():
         bottomMargin=21 * mm,
         title="House of Joshi Swap Technical Whitepaper",
         author="The House of Joshi",
-        subject="Technical architecture, BNB Chain deployment, native XRP Ledger integration, fees, and security",
+        subject="Technical architecture, Ethereum SHIB burn vault, native XRP Ledger integration, fees, and security",
     )
     doc.build(build_story(SOURCE.read_text(encoding="utf-8")))
     PUBLIC_OUTPUT.parent.mkdir(parents=True, exist_ok=True)

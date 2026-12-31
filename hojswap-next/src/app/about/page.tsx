@@ -583,7 +583,7 @@ export default function About() {
           <div>
             <h2 className="hoj-display text-lg font-semibold text-[rgba(212,175,55,0.92)]">Ready to trade?</h2>
             <p className="mt-2 text-sm leading-6 text-white/58">
-              A 1% house fee applies to swaps and bridges, supporting the House of Joshi treasury and ongoing development.
+              Standard House fees support the treasury and development. On eligible Ethereum swaps labeled “SHIB burn fee,” the full 1% fee goes to the burn vault instead. <a className="text-orange-200 underline" href="/shib#burn-guide">See how burns work</a>.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowDownUp, ChevronDown, Flame, LayoutList, RefreshCw, Search, Sparkles, Star } from "lucide-react";
 import { TokenLogo } from "@/components/TokenLogo";
 import { CHAIN_OPTIONS, getChainName, SWAP_SUPPORTED_CHAIN_IDS } from "@/lib/chains";
-import { TOKENS, type Token } from "@/lib/tokens";
+import { TOKENS, SHIB_ETHEREUM, type Token } from "@/lib/tokens";
 
 type MarketRow = {
   id: string;
@@ -395,6 +395,8 @@ export default function PricesPage() {
                               <span className="text-xs text-white/35">{row.symbol}</span>
                             </div>
                             <div className="mt-1 flex max-w-64 gap-1 overflow-hidden">
+                              {row.tokens[0].chainId === 1 && row.tokens[0].address?.toLowerCase() === SHIB_ETHEREUM.toLowerCase() &&
+                                <a href="/shib#burn-guide" className="text-xs text-orange-200 underline">Burn guide</a>}
                               {row.chains.slice(0, 3).map((chainId) => (
                                 <span key={chainId} className="rounded bg-white/[0.05] px-1.5 py-0.5 text-[9px] text-white/35">
                                   {marketChainName(chainId)}

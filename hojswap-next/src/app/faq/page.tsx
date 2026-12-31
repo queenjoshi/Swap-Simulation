@@ -3,6 +3,10 @@ import Link from "next/link";
 
 const faqs = [
   {
+    question: "How do I verify my SHIB burn?",
+    answer: "Open the Ethereum transaction on Etherscan. Match the SHIB transfer from the dedicated router to the vault with the vault’s transfer to the dead address in the same receipt. The SHIB Burn Vault page links to all three addresses. A wallet approval alone does not burn SHIB.",
+  },
+  {
     question: "Does every SHIB swap fund a burn?",
     answer: "No. Only a confirmed swap labeled “SHIB burn fee” sends its 1% fee to the vault. The fee comes from SHIB sold or SHIB received, never both. A standard House fee does not fund a burn.",
   },

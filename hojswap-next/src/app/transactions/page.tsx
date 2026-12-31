@@ -8,5 +8,8 @@ export const metadata: Metadata = {
 };
 
 export default function TransactionsPage() {
-  return <TransactionsPageClient />;
+  return <>
+    <a className="mx-auto mt-4 block max-w-5xl px-5 text-sm text-orange-200 underline" href="/shib#burn-guide">How to verify a SHIB burn in your Ethereum receipt →</a>
+    <TransactionsPageClient />
+  </>;
 }

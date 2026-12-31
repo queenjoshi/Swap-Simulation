@@ -1,4 +1,4 @@
-import { createPublicClient, http, isAddress, parseAbi, zeroAddress } from "viem";
+import { createPublicClient, fallback, http, isAddress, parseAbi, zeroAddress } from "viem";
 import { getRpcUrl } from "./rpc";
 import { calculateHouseFeeAmount } from "./swap-fee";
 import { SHIB_ETHEREUM } from "./tokens";
@@ -33,7 +33,11 @@ export async function shibRoute(chain: number, from: string, to: string) {
 export async function checkedVault() {
   if (!router || !vault || !isAddress(router) || !isAddress(vault) ||
       router === zeroAddress || vault === zeroAddress) throw Error("Invalid vault configuration");
-  const client = createPublicClient({ transport: http(process.env.SHIB_ETHEREUM_RPC || getRpcUrl(1), {timeout:6000,retryCount:1}) });
+  // Keep explicit RPCs isolated (including local forks). Batch reads at one block.
+  const transport = (url:string) => http(url, {batch:true,timeout:4000,retryCount:0});
+  const client = createPublicClient({ transport: process.env.SHIB_ETHEREUM_RPC
+    ? transport(process.env.SHIB_ETHEREUM_RPC)
+    : fallback([getRpcUrl(1), "https://eth.drpc.org", "https://ethereum.publicnode.com"].map(transport), {retryCount:0}) });
   const blockNumber = await client.getBlockNumber();
   const [id, linked, target, token, active] = await Promise.all([
     client.getChainId(),

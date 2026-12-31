@@ -21,7 +21,7 @@ export default function PrivacyPage() {
         },
         {
           title: "Public blockchain data",
-          content: <p>Transactions submitted to the XRP Ledger or an EVM network are publicly visible and may permanently reveal wallet addresses, token amounts, timestamps, contract interactions, destinations, memos, and transaction status. Blockchain records are controlled by decentralized networks, not House of Joshi, and generally cannot be altered or deleted by us.</p>,
+          content: <p>Transactions submitted to the XRP Ledger or an EVM network are publicly visible and may permanently reveal wallet addresses, token amounts, timestamps, contract interactions, destinations, memos, and transaction status. SHIB vault events publicly record deposit amounts, source and supplied trader addresses, trade references and burns. Blockchain records are controlled by decentralized networks, not House of Joshi, and generally cannot be altered or deleted by us.</p>,
         },
         {
           title: "How information is used",

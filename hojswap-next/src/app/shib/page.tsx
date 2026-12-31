@@ -3,6 +3,8 @@ import { ArrowUpRight } from "lucide-react";
 import { SwapCard } from "@/components/SwapCard";
 import { SHIB_ETHEREUM } from "@/lib/tokens";
 import { VaultStats } from "./VaultStats";
+import { ShibGuide } from "@/components/ShibGuide";
+import { router, vault } from "@/lib/shib-route";
 
 export const metadata = { title: "SHIB Burn Vault | HOJSWAP" };
 
@@ -17,7 +19,7 @@ export default function ShibPage() {
         <p className="mt-5 max-w-lg leading-7 text-white/70">The vault burns SHIB collected through deposits. On eligible Ethereum swaps, the 1% House fee funds the burn. There’s no extra burn charge.</p>
         <VaultStats />
         <div className="mt-5 flex flex-wrap gap-5 text-sm text-amber-200">
-          {([["SHIB contract", SHIB_ETHEREUM], ["Burn address", dead]] as const).map(([label, address]) => (
+          {([["SHIB contract", SHIB_ETHEREUM], ["Vault", vault], ["Router", router], ["Burn address", dead]] as const).map(([label, address]) => address && (
             <a key={label} className="flex items-center gap-1 hover:underline" href={`https://etherscan.io/address/${address}`} target="_blank" rel="noopener noreferrer">{label}<ArrowUpRight size={15}/></a>
           ))}
         </div>
@@ -26,11 +28,12 @@ export default function ShibPage() {
         <Suspense fallback={<p>Loading swap…</p>}><SwapCard shibHome /></Suspense>
       </div>
       <section className="min-w-0 text-sm leading-6 text-white/65">
-        <h2 className="mb-3 text-xl font-semibold text-white">How the vault works</h2>
+        <ShibGuide />
+        <h2 className="mb-3 mt-7 text-xl font-semibold text-white">How the vault works</h2>
         {[
           ["Where does the SHIB come from?", "When you sell SHIB, the router takes 1% from the SHIB you send before swapping the rest. When you buy SHIB, it takes 1% from the SHIB received before paying you. The entire fee goes to the vault in SHIB."],
           ["What counts as collected?", "The vault records SHIB received through depositFee(), including deposits from anyone who calls it. Pending burn equals collected SHIB minus SHIB already burned. Never transfer tokens directly to the vault. Direct transfers are not counted, cannot be burned by the vault and cannot be recovered."],
-          ["When does SHIB burn?", "Each deposit checks the burn threshold and time interval. If either enabled condition is met, the vault sends all pending SHIB to the dead address. A threshold of one smallest unit burns every deposit. Time alone does not trigger a burn."],
+          ["When does SHIB burn?", "The deployed threshold is one smallest SHIB unit. Each positive recorded deposit goes to the dead address in the same transaction. This transfer does not reduce the token contract’s reported total supply."],
           ["What happens after 180 days?", "Deposits close 180 days after deployment. Anyone can call finalize() once to burn the remaining recorded deposits. No one can withdraw them. Continuing requires a new vault and router."],
         ].map(([question, answer]) => (
           <details key={question} className="border-t border-white/10 py-3">

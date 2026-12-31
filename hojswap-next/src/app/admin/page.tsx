@@ -70,6 +70,7 @@ function Dashboard() {
     {data && <>
       <section className={panel}>
         <h2 className="text-xl font-semibold">SHIB vault · {data.vault.status}</h2>
+        <p className="mt-2 text-sm text-white/70">Totals include all recorded deposits. For swap-only reporting, match the deposit source to the dedicated router. <a href="/shib#burn-guide" className="text-orange-200 underline">Verify a burn</a></p>
         <p className="mt-2 text-sm text-white/60">Ethereum · Ownerless contract · No withdrawals or rule changes</p>
         {data.vault.totals && <dl className="my-5 grid gap-4 sm:grid-cols-3">
           {["Collected","Pending burn","Burned"].map((label,i)=><div key={label}>
