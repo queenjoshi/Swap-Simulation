@@ -9,6 +9,7 @@ const NAV_LINKS = [
   { label: "Swap & Bridge", href: "/" },
   { label: "How to Swap", href: "/how-to-swap" },
   { label: "Prices", href: "/prices" },
+  { label: "SHIB Vault", href: "/shib" },
   { label: "Transactions", href: "/transactions" },
   { label: "FAQ", href: "/faq" },
   { label: "About", href: "/about" },
@@ -22,6 +23,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/faq": "FAQ",
   "/how-to-swap": "How to Swap",
   "/prices": "Prices",
+  "/shib": "SHIB Vault",
   "/transactions": "Transactions",
 };
 

@@ -28,6 +28,9 @@ export type Permit2Eip712 = {
 };
 
 export type QuoteResponse = {
+  shibVault?: string;
+  shibOutputFee?: string;
+  shibDeadline?: number;
   buyAmount?: string;
   sellAmount?: string;
   buyToken?: string;
@@ -84,6 +87,8 @@ export type QuoteResponse = {
 };
 
 export type PriceResponse = {
+  shibVault?: string;
+  shibOutputFee?: string;
   buyAmount?: string;
   sellAmount?: string;
   liquidityAvailable?: boolean;

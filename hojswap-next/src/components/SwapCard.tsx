@@ -13,7 +13,14 @@ import {
     useWriteContract,
 } from "wagmi";
 import { concat, decodeEventLog, encodeFunctionData, formatUnits, numberToHex, parseUnits, size, type Hex } from "viem";
-import { base } from "wagmi/chains";
+import { base, mainnet } from "wagmi/chains";
+import { SHIB_ETHEREUM } from "@/lib/tokens";
+import { parseAbi, toEventSelector } from "viem";
+const burnSwapTopic = toEventSelector("Swap(address,address,address,uint256,uint256,uint256,bytes32)");
+const burnRouterAbi = parseAbi([
+    "function swap(address sell,address buy,uint256 amount,uint256 minNet,uint256 deadline,bytes data) payable returns(uint256)",
+    "event Swap(address indexed trader,address indexed sell,address indexed buy,uint256 input,uint256 netOutput,uint256 shibFee,bytes32 tradeRef)",
+]);
 import { CHAIN_OPTIONS, SWAP_SUPPORTED_CHAIN_IDS, explorerAddressUrl, getChainName, zora } from "@/lib/chains";
 import { clampToDecimals, formatSwapAmountDisplay, isValidNumberInput } from "@/lib/format";
 import { calculateHouseFeeAmount, tokenTo0xParam, type QuoteResponse, type PriceResponse } from "@/lib/quote";
@@ -107,6 +114,15 @@ function extractBoughtAmountFromLogs({
     if (routerAddress) {
         for (const log of logs) {
             if (log.address.toLowerCase() !== routerAddress.toLowerCase() || log.topics.length === 0) continue;
+            if (log.topics[0] === burnSwapTopic) {
+                try {
+                    const { args } = decodeEventLog({ abi: burnRouterAbi, eventName: "Swap",
+                        data: log.data, topics: log.topics as [Hex, ...Hex[]] });
+                    if (args.trader.toLowerCase() === recipient.toLowerCase() &&
+                        args.buy.toLowerCase() === tokenToRouterAddress(buyToken).toLowerCase()) return args.netOutput;
+                } catch { /* Unrecognized receipt */ }
+                continue;
+            }
             try {
                 const decoded = decodeEventLog({
                     abi: hojswapRouterAbi,
@@ -146,14 +162,14 @@ function extractBoughtAmountFromLogs({
     return foundTransfer && netReceived >= 0n ? netReceived : null;
 }
 
-function SwapCardInner() {
+function SwapCardInner({ shibHome = false }: { shibHome?: boolean }) {
     const searchParams = useSearchParams();
     const { showToast } = useToast();
     const chainId = useChainId();
     const { address, isConnected } = useAccount();
     const { switchChainAsync, isPending: isSwitching } = useSwitchChain();
 
-    const [selectedChainId, setSelectedChainId] = useState<number>(base.id);
+    const [selectedChainId, setSelectedChainId] = useState<number>(shibHome ? mainnet.id : base.id);
     const publicClient = usePublicClient({ chainId: selectedChainId });
     const [activeTab, setActiveTab] = useState<ActiveTab>("swap");
     const [apiKeyError, setApiKeyError] = useState<ApiKeyError>(null);
@@ -180,6 +196,7 @@ function SwapCardInner() {
     const registryBlocked = registryRequired && (catalogChain !== selectedChainId || availableTokens.length < 2);
 
     const [sellToken, setSellToken] = useState<Token>(() => {
+        if (shibHome) return defaultSellForChain(mainnet.id);
         const sellSymbol = searchParams.get("sell");
         const initialTokens = tokensForChain(base.id);
         if (sellSymbol) {
@@ -190,6 +207,7 @@ function SwapCardInner() {
     });
     
     const [buyToken, setBuyToken] = useState<Token>(() => {
+        if (shibHome) return tokensForChain(mainnet.id).find(t => t.address === SHIB_ETHEREUM)!;
         const buySymbol = searchParams.get("buy");
         const initialTokens = tokensForChain(base.id);
         if (buySymbol) {
@@ -712,6 +730,8 @@ function SwapCardInner() {
     const houseFeeFormatted = useMemo(() => {
         if (!sellAmountInput || Number(sellAmountInput) === 0) return null;
         try {
+            const outputFee = (quote ?? price)?.shibOutputFee;
+            if (outputFee && outputFee !== "0") return `${formatSwapAmountDisplay(formatUnits(BigInt(outputFee), 18))} SHIB`;
             const dec = sellDecimals ?? tokenDecimals(sellToken);
             const sellAmountBig = parseUnits(sellAmountInput, dec);
             const fee = calculateHouseFeeAmount(sellAmountBig);
@@ -719,7 +739,7 @@ function SwapCardInner() {
         } catch {
             return null;
         }
-    }, [sellAmountInput, sellDecimals, sellToken]);
+    }, [sellAmountInput, sellDecimals, sellToken, quote, price]);
 
     const currentGuardQuoteKey = useMemo(
         () => quoteGuardKey(quote, selectedChainId, sellToken, buyToken),
@@ -833,16 +853,23 @@ function SwapCardInner() {
             // Do not reuse viem's short-lived block-number cache here. Immediately
             // after an ERC-20 approval, a cached pre-approval block produces a false
             // simulation failure even though the subsequent swap is valid.
-            const blockNumber = await publicClient.getBlockNumber({ cacheTime: 0 });
+            const { number: blockNumber } = await publicClient.getBlock({ blockTag: "latest" });
+            const estimate = await publicClient.estimateGas({ account: address, to, data, value });
+            // Allow headroom for execution changes between simulation and mining.
+            const gas = (estimate * 130n + 99n) / 100n +
+                (selectedChainId === mainnet.id &&
+                [sellToken, buyToken].some(t => t.address?.toLowerCase() === SHIB_ETHEREUM.toLowerCase())
+                    ? 100_000n : 0n);
             await publicClient.call({
                 account: address,
                 to,
                 data,
                 value,
+                gas,
                 blockNumber,
             });
             setGuardVerification({ quoteKey, status: "verified", blockNumber });
-            return blockNumber;
+            return gas;
         } catch (error: unknown) {
             const detail = simulationError(error);
             setGuardVerification({
@@ -864,6 +891,10 @@ function SwapCardInner() {
                   ? BigInt(quote.issues.allowance.expected)
                   : inputSellAmountBig;
         if (!approvalAmount || approvalAmount <= 0n) return;
+        if (approvalAmount !== inputSellAmountBig) {
+            showToast({ kind: "error", title: "Quote changed", message: "Refresh the quote before approving." });
+            return;
+        }
         setIsApproving(true);
         setSwapStep("approve");
         try {
@@ -884,6 +915,12 @@ function SwapCardInner() {
             setSwapStep("quote");
             const freshQuote = await fetchQuoteForTrade();
             if (freshQuote?.transaction) {
+                if (freshQuote.hojswapRouter?.address !== routerAddress ||
+                    freshQuote.shibVault !== quote?.shibVault ||
+                    (quote?.shibVault && BigInt(freshQuote.minBuyAmount ?? 0) < BigInt(quote.minBuyAmount ?? 0))) {
+                    showToast({ kind: "info", title: "Approval confirmed", message: "Route or minimum changed. Review the new quote before swapping." });
+                    return;
+                }
                 setIsApproving(false);
                 await swap(freshQuote);
             } else {
@@ -978,7 +1015,7 @@ function SwapCardInner() {
         }
         try {
             setSwapStep("swap");
-            const { to, value, gas } = quoteToSwap.transaction;
+            const { to, value } = quoteToSwap.transaction;
             let txData = quoteToSwap.transaction.data;
             const router = quoteToSwap.hojswapRouter?.enabled ? quoteToSwap.hojswapRouter : null;
             const manualHouseFee = !router && quoteToSwap.manualHouseFee?.enabled ? quoteToSwap.manualHouseFee : null;
@@ -990,7 +1027,20 @@ function SwapCardInner() {
                 const minBuyAmount = BigInt(quoteToSwap.minBuyAmount ?? quoteToSwap.buyAmount ?? "0");
                 const buyTokenForRouter = tokenToRouterAddress(capturedBuyToken);
 
-                if (isNative(capturedSellToken)) {
+                if (quoteToSwap.shibVault) {
+                    if (sellAmountForRouter !== inputSellAmountBig ||
+                        quoteToSwap.sellToken?.toLowerCase() !== tokenTo0xParam(capturedSellToken).toLowerCase() ||
+                        quoteToSwap.buyToken?.toLowerCase() !== tokenTo0xParam(capturedBuyToken).toLowerCase())
+                        throw Error("Refresh the SHIB pair and amount");
+                    const expiry = quoteToSwap.shibDeadline;
+                    if (selectedChainId !== 1 || !expiry || expiry <= Date.now()/1000) throw Error("Refresh the SHIB quote");
+                    const data = encodeFunctionData({ abi: burnRouterAbi, functionName: "swap",
+                        args: [tokenToRouterAddress(capturedSellToken), buyTokenForRouter,
+                            sellAmountForRouter, minBuyAmount, BigInt(expiry), txData] });
+                    const payment = isNative(capturedSellToken) ? sellAmountForRouter : 0n;
+                    const gas = await verifyWithHouseGuard({quoteKey: executionGuardKey, to: router.address, data, value: payment});
+                    txHash = await sendTransactionAsync({to: router.address, data, value: payment, gas, chainId: 1});
+                } else if (isNative(capturedSellToken)) {
                     const routerParams = {
                         swapTarget: to,
                         swapCallData: txData,
@@ -1003,13 +1053,14 @@ function SwapCardInner() {
                         functionName: "swapExactNative",
                         args: [routerParams],
                     });
-                    await verifyWithHouseGuard({
+                    const gas = await verifyWithHouseGuard({
                         quoteKey: executionGuardKey,
                         to: router.address,
                         data: guardedData,
                         value: sellAmountForRouter,
                     });
                     txHash = await writeRouterAsync({
+                        gas,
                         address: router.address,
                         abi: hojswapRouterAbi,
                         functionName: "swapExactNative",
@@ -1037,13 +1088,14 @@ function SwapCardInner() {
                         functionName: "swapExactToken",
                         args: [routerParams],
                     });
-                    await verifyWithHouseGuard({
+                    const gas = await verifyWithHouseGuard({
                         quoteKey: executionGuardKey,
                         to: router.address,
                         data: guardedData,
                         value: 0n,
                     });
                     txHash = await writeRouterAsync({
+                        gas,
                         address: router.address,
                         abi: hojswapRouterAbi,
                         functionName: "swapExactToken",
@@ -1065,7 +1117,7 @@ function SwapCardInner() {
                     txData = concat([txData, signatureLengthInHex, signature]) as `0x${string}`;
                 }
 
-                await verifyWithHouseGuard({
+                const gas = await verifyWithHouseGuard({
                     quoteKey: executionGuardKey,
                     to,
                     data: txData,
@@ -1081,7 +1133,7 @@ function SwapCardInner() {
                     to,
                     data: txData,
                     value: value ? BigInt(value) : 0n,
-                    gas: gas ? BigInt(gas) : undefined,
+                    gas,
                     chainId: selectedChainId,
                 });
             }
@@ -1528,7 +1580,7 @@ function SwapCardInner() {
                         {/* House fee row */}
                         {houseFeeFormatted && (
                             <div className="flex items-center justify-between px-1 text-[11px] text-white/45">
-                                <span>House fee <span className="text-white/30">(1%)</span></span>
+                                <span>{(quote ?? price)?.shibVault ? "SHIB burn fee" : "House fee"} <span className="text-white/30">(1%)</span></span>
                                 <span className="font-mono tabular-nums">{houseFeeFormatted}</span>
                             </div>
                         )}
@@ -1622,6 +1674,6 @@ function SwapCardInner() {
     );
 }
 
-export function SwapCard() {
-    return <SwapCardInner />;
+export function SwapCard(props: { shibHome?: boolean }) {
+    return <SwapCardInner {...props} />;
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { exclusions, prepareShib, shibRoute } from "@/lib/shib-route";
 import { getHojswapRouterAddress, ZERO_ADDRESS } from "@/lib/hojswap-router";
 import { calculateRouterSellAmount } from "@/lib/swap-fee";
 import type { QuoteResponse } from "@/lib/quote";
@@ -79,9 +80,10 @@ export async function POST(request: Request) {
 
   try {
     const { sellToken, buyToken, sellAmount, chainId, slippageBps, taker } = body;
-    const routerAddress = getHojswapRouterAddress(Number(chainId));
+    const route = await shibRoute(Number(chainId), sellToken!, buyToken!);
+    const routerAddress = route?.router ?? getHojswapRouterAddress(Number(chainId));
     if (!routerAddress) return atomicRouterRequiredResponse();
-    const swapSellAmount = calculateRouterSellAmount(String(sellAmount));
+    const swapSellAmount = route?.buying ? String(sellAmount) : calculateRouterSellAmount(String(sellAmount));
 
     const params = new URLSearchParams({
       chainId: String(chainId),
@@ -91,6 +93,7 @@ export async function POST(request: Request) {
       slippageBps: String(slippageBps ?? 100),
     });
     params.set("taker", routerAddress);
+    if (route) params.set("excludedSources", exclusions);
     params.set("recipient", routerAddress);
     params.set("skipValidation", "true");
     if (taker) params.set("txOrigin", taker);
@@ -105,8 +108,9 @@ export async function POST(request: Request) {
       },
     });
 
-    const data = await upstream.json();
-    if (upstream.ok) {
+    let data = await upstream.json();
+    if (upstream.ok && route) data = prepareShib(data, route, swapSellAmount, true);
+    if (upstream.ok && !route) {
       try { await validateQuoteRoute(Number(chainId), routerAddress, data, sellToken!); }
       catch (error) {
         return NextResponse.json({ error: "route_preflight_failed", reason: error instanceof Error ? error.message : "Route checks unavailable." }, { status: 503 });
