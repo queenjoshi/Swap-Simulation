@@ -3,13 +3,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
-import { Menu, X } from "lucide-react";
+import { Flame, Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Swap & Bridge", href: "/" },
   { label: "How to Swap", href: "/how-to-swap" },
   { label: "Prices", href: "/prices" },
-  { label: "SHIB Vault", href: "/shib" },
+  { label: "SHIB Burn Vault", href: "/shib" },
   { label: "Transactions", href: "/transactions" },
   { label: "FAQ", href: "/faq" },
   { label: "About", href: "/about" },
@@ -118,7 +118,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/8 bg-[rgba(11,11,13,0.84)] backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <img
             src="/logo.png"
@@ -133,7 +133,7 @@ export function Header() {
               Swap &amp; Bridge
             </span>
           </div>
-          <span className="hoj-display text-sm font-semibold text-[rgba(212,175,55,0.95)] sm:hidden">
+          <span className="hoj-display hidden text-sm font-semibold text-[rgba(212,175,55,0.95)] min-[390px]:max-sm:inline">
             HOJ
           </span>
         </Link>
@@ -154,12 +154,15 @@ export function Header() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-xl px-3 py-2 text-[13px] transition ${
+                aria-current={isActive(link.href, location) ? "page" : undefined}
+                className={`rounded-xl px-2 py-2 text-[13px] transition ${
+                  link.href === "/shib" ? "inline-flex items-center gap-1 whitespace-nowrap bg-orange-400/10 text-orange-300 hover:bg-orange-400/20 aria-[current=page]:ring-1 aria-[current=page]:ring-orange-300/50" :
                   isActive(link.href, location)
                     ? "bg-[rgba(212,175,55,0.12)] text-[rgba(212,175,55,0.95)]"
                     : "text-white/60 hover:bg-white/5 hover:text-[rgba(212,175,55,0.9)]"
                 }`}
               >
+                {link.href === "/shib" && <Flame aria-hidden size={15} />}
                 {link.label}
               </Link>
             ),
@@ -167,7 +170,14 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-3 xl:hidden">
-          <span className="hidden text-[13px] text-white/40 min-[380px]:inline">{getPageTitle(location)}</span>
+          {!isActive("/shib", location) && <span className="hidden text-[13px] text-white/40 md:inline">{getPageTitle(location)}</span>}
+          <Link href="/shib" aria-label="SHIB Burn Vault" onClick={() => setMenuOpen(false)}
+            aria-current={isActive("/shib", location) ? "page" : undefined}
+            className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-orange-400/10 px-2 py-2 text-xs font-semibold text-orange-300 hover:bg-orange-400/20 aria-[current=page]:ring-1 aria-[current=page]:ring-orange-300/50">
+            <Flame aria-hidden size={15} />
+            <span className="sm:hidden">SHIB Vault</span>
+            <span className="hidden sm:inline">SHIB Burn Vault</span>
+          </Link>
         </div>
 
         <div className="flex items-center gap-2">
