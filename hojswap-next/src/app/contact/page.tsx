@@ -109,7 +109,7 @@ export default function Contact() {
         <p className="mb-4 text-sm text-white/60">
           Visit the swap page to connect across 21 configured EVM networks, Solana, and the native XRP Ledger—including Linea, Scroll, Mantle, World Chain, Sonic, Berachain, Ink, Monad, HyperEVM, and Plasma.
         </p>
-        <p className="mb-4 text-sm text-white/70">Questions about a SHIB burn? <Link href="/shib#burn-guide" className="text-orange-200 underline">Check your receipt</Link> first. For support, share the public transaction hash, never a recovery phrase.</p>
+        <p className="mb-4 text-sm text-white/70">Questions about a SHIB burn? <a href="/shib#burn-guide" className="text-orange-200 underline">Check your receipt</a> first. For support, share the public transaction hash, never a recovery phrase.</p>
         <Link
           href="/"
           className="rounded-2xl bg-[rgba(212,175,55,0.95)] px-6 py-2.5 text-sm font-semibold text-black hover:bg-[rgba(212,175,55,0.85)] transition"

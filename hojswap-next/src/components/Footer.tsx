@@ -117,11 +117,11 @@ export function Footer() {
             <ul className="space-y-2.5">
               {HOUSE_LINKS.map((link) => (
                 <li key={link.label}>
-                  {link.external ? (
+                  {link.external || link.href.includes("#") ? (
                     <a
                       href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      target={link.external ? "_blank" : undefined}
+                      rel={link.external ? "noopener noreferrer" : undefined}
                       className="text-sm text-white/58 transition hover:text-[rgba(226,190,72,0.95)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgba(226,190,72,0.95)]"
                     >
                       {link.label}

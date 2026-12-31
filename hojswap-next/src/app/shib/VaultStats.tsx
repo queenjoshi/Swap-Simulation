@@ -6,6 +6,16 @@ import { Flame } from "lucide-react";
 type Snapshot = { status: string; totals?: string[]; address?: string; block?: string; end?: number; firstBurn?: string };
 
 export function VaultStats() {
+  useEffect(() => {
+    function repairGuideLink() {
+      if (!/^(#burn-guide){2,}$/.test(window.location.hash)) return;
+      window.history.replaceState(window.history.state, "", "#burn-guide");
+      document.getElementById("burn-guide")?.scrollIntoView();
+    }
+    repairGuideLink();
+    window.addEventListener("hashchange", repairGuideLink);
+    return () => window.removeEventListener("hashchange", repairGuideLink);
+  }, []);
   const [data, setData] = useState<Snapshot>({status:"Checking status"});
   useEffect(() => {
     const controller = new AbortController();

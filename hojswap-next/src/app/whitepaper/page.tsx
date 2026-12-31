@@ -62,7 +62,7 @@ export default function WhitepaperPage() {
         ))}
       </section>
 
-      <Link href="/shib#burn-guide" className="mt-6 block text-sm text-orange-200 underline">Follow the SHIB burn guide and verify a receipt →</Link>
+      <a href="/shib#burn-guide" className="mt-6 block text-sm text-orange-200 underline">Follow the SHIB burn guide and verify a receipt →</a>
       <section className="mt-7 overflow-hidden rounded-3xl border border-white/10 bg-[#111114]">
         <div className="flex flex-col gap-3 border-b border-white/8 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
