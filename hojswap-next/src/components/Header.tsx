@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { Flame, Menu, X } from "lucide-react";
+import { useAccount } from "wagmi";
+import { HOUSE_WALLET } from "@/lib/swap-fee";
 
 const NAV_LINKS = [
   { label: "Swap & Bridge", href: "/" },
@@ -113,6 +115,7 @@ function WalletButton() {
 }
 
 export function Header() {
+  const {address} = useAccount();
   const location = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -182,6 +185,9 @@ export function Header() {
 
         <div className="flex items-center gap-2">
           <WalletButton />
+          {address?.toLowerCase() === HOUSE_WALLET.toLowerCase() && (
+            <Link href="/admin" onClick={() => setMenuOpen(false)} className="rounded-full border border-amber-300/30 px-3 py-2 text-xs text-amber-200">Admin</Link>
+          )}
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
