@@ -9,8 +9,12 @@ const pairs = [eth, "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
   "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0x9813037ee2218799597d83d4a5b6f3b6778218d9"];
 export const exclusions = "Blockzen,Uniswap_V4,Angstrom,0x_RFQ";
 const holder = "0x0000000000001ff3684f28c67538d4d072c22734";
-export const router = process.env.SHIB_SWAP_ROUTER;
-export const vault = process.env.SHIB_BURN_VAULT;
+// Ethereum mainnet deployments. Only override as a pair (e.g. on a fork).
+const configuredRouter = process.env.SHIB_SWAP_ROUTER?.trim();
+const configuredVault = process.env.SHIB_BURN_VAULT?.trim();
+const useMainnetDefaults = !configuredRouter && !configuredVault;
+export const router = useMainnetDefaults ? "0x4939Ee4Dc1bb235d63881bD818E6D29Dc138199f" : configuredRouter;
+export const vault = useMainnetDefaults ? "0x21604e3C4487AAD795ccCC35f13B6C27a363eD16" : configuredVault;
 const abi = parseAbi(["function vault() view returns(address)", "function isActive() view returns(bool)",
   "function shib() view returns(address)", "function HOLDER() view returns(address)",
   "function totalCollected() view returns(uint256)", "function totalBurned() view returns(uint256)",
