@@ -8,11 +8,12 @@ import {
   formatGasCostEth,
   NATIVE_ETH_ADDRESS,
 } from "@/lib/quote";
-import { formatCompactNumber, formatUsdDisplay } from "@/lib/format";
-import { Token, isUsdStableToken, tokensForChain } from "@/lib/tokens";
+import { formatUnits } from "viem";
+import { Token, tokensForChain } from "@/lib/tokens";
 import { formatNetworkFee, type GasFeeDisplay } from "@/lib/gas";
 
 export function QuoteDetailsRows({
+  feeAmount,
   quote,
   price,
   sellToken,
@@ -23,6 +24,7 @@ export function QuoteDetailsRows({
   nativeUsdPrice,
   nativeSymbol,
 }: {
+  feeAmount: string | null;
   quote: QuoteResponse | null;
   price: PriceResponse | null;
   sellToken: Token;
@@ -75,30 +77,19 @@ export function QuoteDetailsRows({
     );
   }, [quote, price, nativeUsdPrice, sym]);
 
-  const exchangeRate = useMemo(() => {
-    if (quote?.sellAmount == null || quote?.buyAmount == null || sellDecimals == null || buyDecimals == null)
-      return null;
-    try {
-      const sell = Number(quote.sellAmount) / 10 ** sellDecimals;
-      const buy = Number(quote.buyAmount) / 10 ** buyDecimals;
-      if (sell === 0) return null;
-      if (isUsdStableToken(buyToken)) {
-        return `1 ${sellToken.symbol} ≈ ${formatUsdDisplay(buy / sell)}`;
-      }
-      if (isUsdStableToken(sellToken)) {
-        return `1 ${buyToken.symbol} ≈ ${formatUsdDisplay(sell / buy)}`;
-      }
-      return `1 ${sellToken.symbol} ≈ ${formatCompactNumber(buy / sell, 6)} ${buyToken.symbol}`;
-    } catch {
-      return null;
-    }
-  }, [quote, sellDecimals, buyDecimals, sellToken, buyToken]);
+  const current = quote ?? price;
+  const units = (raw?: string, decimals?: number | null) =>
+    raw && /^\d+$/.test(raw) && decimals != null ? formatUnits(BigInt(raw), decimals) : null;
+  const sell = units(current?.hojswapRouter?.sellAmount ?? current?.sellAmount, sellDecimals ?? sellToken.decimals);
+  const buy = units(current?.buyAmount, buyDecimals ?? buyToken.decimals);
+  const minimum = units(quote?.minBuyAmount, buyDecimals ?? buyToken.decimals);
+  const rate = Number(buy) / Number(sell);
 
   const routeLabel = useMemo(() => {
-    const fills = quote?.route?.fills;
+    const fills = current?.route?.fills;
     if (!fills?.length) return null;
     return [...new Set(fills.map((f) => f.source))].join(" → ");
-  }, [quote?.route?.fills]);
+  }, [current?.route?.fills]);
 
   const houseFee = quote?.fees?.integratorFee ?? quote?.fees?.integratorFees?.[0] ?? null;
   const zeroExFee = quote?.fees?.zeroExFee ?? null;
@@ -106,7 +97,7 @@ export function QuoteDetailsRows({
   const houseFeeStr = formatFeeAmount(houseFee, decimalsByAddress, symbolByAddress);
   const zeroExFeeStr = formatFeeAmount(zeroExFee, decimalsByAddress, symbolByAddress);
 
-  if (!quote && !isQuoting) {
+  if (!current && !isQuoting) {
     return (
       <p className="text-[11px] text-white/45">
         Enter an amount to see rate, route, and fees.
@@ -120,7 +111,11 @@ export function QuoteDetailsRows({
 
   return (
     <div className="space-y-2 text-[11px] text-white/65">
-      {exchangeRate ? <Row label="Rate" value={exchangeRate} /> : null}
+      <Row label="Quote" value={quote?.transaction ? "Firm quote" : "Estimate only"} />
+      {sell && <Row label="You send" value={sell+" "+sellToken.symbol} />}
+      <Row label="Expected output" value={buy ? buy+" "+buyToken.symbol : "Unavailable"} />
+      <Row label="Minimum received" value={minimum ? minimum+" "+buyToken.symbol : quote ? "Unavailable" : "Requires firm quote"} />
+      <Row label="Rate" value={Number.isFinite(rate) && rate > 0 ? `1 ${sellToken.symbol} ≈ ${rate.toLocaleString("en-US",{maximumSignificantDigits:8})} ${buyToken.symbol}` : "Unavailable"} />
       {priceImpact != null ? (
         <Row
           label="Price impact"
@@ -128,7 +123,7 @@ export function QuoteDetailsRows({
           highlight={Math.abs(priceImpact) >= 3 ? "warn" : undefined}
         />
       ) : null}
-      {routeLabel ? <Row label="Route" value={routeLabel} /> : null}
+      <Row label="Route" value={routeLabel || (current?.shibVault ? "SHIB router via 0x" : "0x · sources unavailable")} />
       {gasDisplay ? (
         <Row
           label="Est. network fee"
@@ -138,12 +133,12 @@ export function QuoteDetailsRows({
         />
       ) : gasEth ? (
         <Row label="Est. network fee" value={`~${gasEth} ${sym}`} />
-      ) : null}
-      {houseFeeStr ? <Row label="House fee (1%)" value={houseFeeStr} /> : null}
+      ) : <Row label="Est. network fee" value="Unavailable" />}
+      <Row label={current?.shibVault ? "1% to SHIB Burn Vault" : "House fee (1%)"} value={feeAmount ?? houseFeeStr ?? "Unavailable"} />
       {zeroExFeeStr ? <Row label="0x fee" value={zeroExFeeStr} /> : null}
       {quote?.issues?.simulationIncomplete ? (
         <div className="text-amber-200/80">
-          Simulation incomplete — confirm in wallet before swapping.
+          Simulation incomplete. Refresh the quote before signing.
         </div>
       ) : null}
     </div>

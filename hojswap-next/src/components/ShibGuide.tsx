@@ -6,7 +6,7 @@ export function ShibGuide() {
     <ol className="mt-3 list-decimal space-y-2 pl-5 marker:text-orange-200">
       <li>Open the <Link href="/shib" className="underline">SHIB vault</Link>. Check that it’s active, connect on Ethereum and keep ETH for gas.</li>
       <li>Choose SHIB and ETH, WETH, USDC or BONE in either direction. Enter the amount. Bridges and SHIB on other networks don’t qualify.</li>
-      <li>Look for <strong className="text-orange-200">SHIB burn fee (1%)</strong>. This replaces the standard House fee. If you see “House fee” instead, the swap won’t fund a burn.</li>
+      <li>Look for <strong className="text-orange-200">1% to SHIB Burn Vault</strong>. This replaces the standard House fee. If you see “House fee” instead, the swap won’t fund a burn.</li>
       <li>Review the minimum received, fees and token addresses. Approve the exact amount if needed, then confirm the swap.</li>
       <li>Open the confirmed receipt on Etherscan. Under ERC-20 transfers, match the SHIB sent from the router to the vault with the SHIB sent from the vault to the dead address ending in dEaD.</li>
     </ol>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Flame } from "lucide-react";
 
-type Snapshot = { status: string; totals?: string[]; address?: string; block?: string; end?: number };
+type Snapshot = { status: string; totals?: string[]; address?: string; block?: string; end?: number; firstBurn?: string };
 
 export function VaultStats() {
   const [data, setData] = useState<Snapshot>({status:"Checking status"});
@@ -25,7 +25,7 @@ export function VaultStats() {
   const message = data.status === "Awaiting deployment"
     ? "The vault is not live yet. Current swaps use standard fees and do not fund burns."
     : data.status === "Active"
-      ? "Look for “SHIB burn fee” on Ethereum swaps between SHIB and ETH, WETH, USDC or BONE."
+      ? "Look for “1% to SHIB Burn Vault” on Ethereum swaps between SHIB and ETH, WETH, USDC or BONE."
       : data.end ? "This campaign has ended. The vault no longer accepts deposits."
       : "Check the fee label before signing. Standard House fees do not fund burns.";
   return (
@@ -42,6 +42,12 @@ export function VaultStats() {
               </div>
             ))}
           </dl>
+          {data.totals && <div className="mt-4 border-t border-white/10 pt-3 text-sm text-orange-200">
+            {data.firstBurn
+              ? <a className="underline" href={`https://etherscan.io/tx/${data.firstBurn}#eventlog`} target="_blank" rel="noreferrer">First burn · View Ethereum receipt ↗</a>
+              : data.totals[2] === "0" ? "Waiting for the first burn" : "First burn receipt not yet verified"}
+            <p className="mt-1 text-xs text-white/55">All recorded deposits · Refreshes every minute</p>
+          </div>}
           {data.address && data.end && <p className="mt-4 text-xs text-white/65">
             <a href={`https://etherscan.io/address/${data.address}`} className="text-amber-200 underline">Vault on Etherscan</a>
             {" · Block "}{data.block} · End date: {new Date(data.end).toLocaleDateString()}

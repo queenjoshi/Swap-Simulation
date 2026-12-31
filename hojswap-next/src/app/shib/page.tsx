@@ -16,11 +16,12 @@ export default function ShibPage() {
       <section className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-[.22em] text-amber-300">House of Joshi · Ethereum</p>
         <h1 className="mt-5 text-5xl font-semibold tracking-tight sm:text-6xl">SHIB Burn Vault</h1>
-        <p className="mt-5 max-w-lg leading-7 text-white/70">The vault burns SHIB collected through deposits. On eligible Ethereum swaps, the 1% House fee funds the burn. There’s no extra burn charge.</p>
+        <p className="mt-5 max-w-lg leading-7 text-white/70">The vault burns SHIB collected through deposits. Eligible Ethereum swaps send 1% to SHIB Burn Vault. There’s no extra burn charge.</p>
         <VaultStats />
+        <a className="mt-4 block text-sm text-amber-200 underline" href="#security">View fork tests · No independent SHIB audit report provided</a>
         <div className="mt-5 flex flex-wrap gap-5 text-sm text-amber-200">
           {([["SHIB contract", SHIB_ETHEREUM], ["Vault", vault], ["Router", router], ["Burn address", dead]] as const).map(([label, address]) => address && (
-            <a key={label} className="flex items-center gap-1 hover:underline" href={`https://etherscan.io/address/${address}`} target="_blank" rel="noopener noreferrer">{label}<ArrowUpRight size={15}/></a>
+            <a key={label} className="flex items-center gap-1 hover:underline" href={`https://etherscan.io/address/${address}#code`} target="_blank" rel="noopener noreferrer">{["0x21604e3C4487AAD795ccCC35f13B6C27a363eD16","0x4939Ee4Dc1bb235d63881bD818E6D29Dc138199f"].includes(address) ? label+" · Verified source" : label}<ArrowUpRight size={15}/></a>
           ))}
         </div>
       </section>
@@ -29,6 +30,15 @@ export default function ShibPage() {
       </div>
       <section className="min-w-0 text-sm leading-6 text-white/65">
         <ShibGuide />
+        <section id="security" className="mt-6 scroll-mt-24 rounded-2xl border border-white/10 p-5">
+          <h2 className="font-semibold text-white">Security &amp; audit status</h2>
+          <p className="mt-2">No independent audit report has been published here for the SHIB router or vault. Ethereum fork tests are development checks, not an audit.</p>
+          <div className="mt-3 flex flex-wrap gap-4 text-amber-200 underline">
+            <a href="https://github.com/queenjoshi/Swap-Simulation/blob/f5c66f2/scripts/shib-fork.cjs">Contract test code</a>
+            <a href="https://github.com/queenjoshi/Swap-Simulation/blob/f5c66f2/scripts/shib-ui-fork.cjs">Browser test code</a>
+            <a href="https://github.com/queenjoshi/Swap-Simulation/tree/f5c66f2/contracts">Contract source</a>
+          </div>
+        </section>
         <h2 className="mb-3 mt-7 text-xl font-semibold text-white">How the vault works</h2>
         {[
           ["Where does the SHIB come from?", "When you sell SHIB, the router takes 1% from the SHIB you send before swapping the rest. When you buy SHIB, it takes 1% from the SHIB received before paying you. The entire fee goes to the vault in SHIB."],

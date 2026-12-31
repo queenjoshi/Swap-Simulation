@@ -8,7 +8,7 @@ const faqs = [
   },
   {
     question: "Does every SHIB swap fund a burn?",
-    answer: "No. Only a confirmed swap labeled “SHIB burn fee” sends its 1% fee to the vault. The fee comes from SHIB sold or SHIB received, never both. A standard House fee does not fund a burn.",
+    answer: "No. Only a confirmed swap labeled “1% to SHIB Burn Vault” sends its 1% fee to the vault. The fee comes from SHIB sold or SHIB received, never both. A standard House fee does not fund a burn.",
   },
   {
     question: "How can I check the burn totals?",

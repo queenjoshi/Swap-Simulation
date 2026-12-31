@@ -1,29 +1,7 @@
 import { Token, isNative } from "@/lib/tokens";
 import { NATIVE_ETH_ADDRESS, tokenTo0xParam } from "@/lib/quote";
 
-const MEME_SYMBOLS = new Set([
-  "QUEENJOSHI",
-  "KINGJOSHI",
-  "BONE",
-  "TREAT",
-  "OSCAR",
-  "SHIB",
-  "BASECAT",
-  "BICAT",
-  "CATE",
-  "PENGU",
-  "BOME",
-  "USELESS",
-  "MEW",
-  "FARTCOIN",
-  "PNUT",
-  "ANSEM",
-  "DINGER",
-  "CATLIST",
-  "CHATON",
-  "YOURSELF",
-  "CHIHUAHUA",
-]);
+export const MAX_SLIPPAGE_BPS = 500;
 
 function liquidRank(t: Token): number {
   if (isNative(t)) return 0;
@@ -40,11 +18,8 @@ export function pickSwapFeeToken(sell: Token, buy: Token): string {
   return tokenTo0xParam(sell);
 }
 
-export function effectiveSlippageBps(sell: Token, buy: Token, userBps: number): number {
-  const involvesMeme =
-    MEME_SYMBOLS.has(sell.symbol) || MEME_SYMBOLS.has(buy.symbol);
-  if (involvesMeme) return Math.max(userBps, 200);
-  return userBps;
+export function effectiveSlippageBps(userBps: number): number {
+  return Math.max(1, Math.min(MAX_SLIPPAGE_BPS, Math.round(userBps)));
 }
 
 export function parse0xError(payload: {

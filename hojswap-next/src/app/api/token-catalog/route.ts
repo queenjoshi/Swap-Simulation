@@ -8,6 +8,25 @@ const MAX_TOKENS_PER_CHAIN = 2_500;
 const SUPPORTED_CHAINS = new Set<number>(SUPPORTED_CHAIN_IDS);
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
+async function referencePrices(chainId:number) {
+  const chain = chainId===1 ? "ethereum" : "base";
+  const weth = chainId===1 ? "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2" : "0x4200000000000000000000000000000000000006";
+  const usdc = chainId===1 ? "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48" : "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
+  const ids = [[ZERO_ADDRESS,"coingecko:ethereum","ETH"],[usdc,chain+":"+usdc,"USDC"],[weth,chain+":"+weth,"WETH"]];
+  const response = await fetch("https://coins.llama.fi/prices/current/"+ids.map(row=>row[1]).join(","), {
+    next:{revalidate:60}, signal:AbortSignal.timeout(3000),
+  });
+  if (!response.ok) return;
+  const {coins} = await response.json();
+  const prices = new Map<string,number>();
+  for (const [address,id,symbol] of ids) {
+    const coin = coins?.[id];
+    if (coin?.symbol===symbol && Number.isFinite(coin.price) && coin.price>0 &&
+        Math.abs(Date.now()/1000-coin.timestamp)<1800) prices.set(address,coin.price);
+  }
+  return prices;
+}
+
 type LiFiToken = {
   address?: string;
   chainId?: number;
@@ -72,6 +91,8 @@ export async function GET(request: Request) {
     const apiKey = process.env.LIFI_API_KEY?.trim();
     if (apiKey) headers["x-lifi-api-key"] = apiKey;
 
+    const references = !summaryOnly && (chainId===1 || chainId===8453)
+      ? referencePrices(chainId).catch(()=>undefined) : undefined;
     const response = await fetch(`${LIFI_TOKENS_API}?chains=${chainId}`, {
       cache: "no-store",
       headers,
@@ -82,6 +103,7 @@ export async function GET(request: Request) {
     const payload = await response.json() as LiFiTokensResponse;
     const upstreamTokens = payload.tokens?.[String(chainId)] ?? [];
     const seen = new Set<string>();
+    const prices = await references;
     const tokens = upstreamTokens
       .filter((token) => {
         const address = token.address?.toLowerCase();
@@ -101,7 +123,7 @@ export async function GET(request: Request) {
         chainId,
         logo: cleanLogoUrl(token.logoURI),
         providerListed: true,
-        priceUsd: priceUsd(token.priceUSD),
+        priceUsd: prices?.get(token.address!.toLowerCase()) ?? priceUsd(token.priceUSD),
       }));
 
     if (summaryOnly) {

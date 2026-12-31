@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDownUp, ChevronDown, Flame, LayoutList, RefreshCw, Search, Sparkles, Star } from "lucide-react";
 import { TokenLogo } from "@/components/TokenLogo";
+import { catalogPrices } from "@/lib/catalog-prices";
 import { CHAIN_OPTIONS, getChainName, SWAP_SUPPORTED_CHAIN_IDS } from "@/lib/chains";
-import { TOKENS, SHIB_ETHEREUM, type Token } from "@/lib/tokens";
+import { TOKENS, SHIB_ETHEREUM, tokenId, type Token } from "@/lib/tokens";
 
 type MarketRow = {
   id: string;
@@ -177,6 +178,7 @@ export default function PricesPage() {
     const catalog = selectedChain === "all"
       ? supportedTokens
       : [...supportedTokens, ...providerTokens].filter(token => token.chainId === selectedChain);
+    const prices = catalogPrices(catalog);
     const grouped = new Map<string, Token[]>();
     for (const token of catalog) {
       const key = `${token.chainId}:${token.address?.toLowerCase() ?? token.symbol.toUpperCase()}`;
@@ -186,8 +188,9 @@ export default function PricesPage() {
     }
 
     let result = [...grouped.entries()].map(([key, tokens]) => {
-      const providerPrice = tokens.find((token) => token.priceUsd != null)?.priceUsd ?? null;
-      const market = tokens[0].providerListed ? undefined : marketBySymbol.get(normalizeSymbol(tokens[0].symbol));
+      const providerPrice = prices.get(tokenId(tokens[0])) ?? null;
+      const rejected = providerPrice == null && tokens.some(t=>t.priceUsd != null);
+      const market = rejected || tokens[0].providerListed ? undefined : marketBySymbol.get(normalizeSymbol(tokens[0].symbol));
       const price = providerPrice == null ? market : {
         ...market,
         id: `provider:${key}`,

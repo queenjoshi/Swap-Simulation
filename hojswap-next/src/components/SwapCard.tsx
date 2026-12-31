@@ -569,7 +569,7 @@ function SwapCardInner({ shibHome = false }: { shibHome?: boolean }) {
                 return null;
             }
 
-            const effectiveBps = effectiveSlippageBps(sellToken, buyToken, slippageBps);
+            const effectiveBps = effectiveSlippageBps(slippageBps);
             const body = {
                 sellToken: tokenTo0xParam(sellToken),
                 buyToken: tokenTo0xParam(buyToken),
@@ -589,6 +589,7 @@ function SwapCardInner({ shibHome = false }: { shibHome?: boolean }) {
             if (!isConnected) {
                 const priceRes = await fetch("/api/price", fetchOpts(body));
                 const priceData = await priceRes.json().catch(() => null) as PriceResponse | null;
+                if (signal?.aborted) return null;
                 setApiKeyError(null);
                 setQuote(null);
                 if (priceRes.status === 503) {
@@ -617,6 +618,7 @@ function SwapCardInner({ shibHome = false }: { shibHome?: boolean }) {
                 priceRes.json().catch(() => null),
             ])) as [QuoteResponse & { error?: string; reason?: string } | null, PriceResponse | null];
 
+            if (signal?.aborted) return null;
             if (quoteRes.status === 503) {
                 const err = (quoteData as any)?.error as string;
                 if (err === "api_key_missing") setApiKeyError("api_key_missing");
@@ -680,7 +682,7 @@ function SwapCardInner({ shibHome = false }: { shibHome?: boolean }) {
                 setQuote(null);
                 setPrice(null);
             } finally {
-                setIsQuoting(false);
+                if (!signal.aborted) setIsQuoting(false);
             }
         }, DEBOUNCE_MS);
         return () => {
@@ -1586,7 +1588,7 @@ function SwapCardInner({ shibHome = false }: { shibHome?: boolean }) {
                         )}
                         {houseFeeFormatted && (
                             <div className="flex items-center justify-between px-1 text-[11px] text-white/45">
-                                <span>{(quote ?? price)?.shibVault ? "SHIB burn fee" : "House fee"} <span className="text-white/30">(1%)</span></span>
+                                <span>{(quote ?? price)?.shibVault ? "1% to SHIB Burn Vault" : "House fee (1%)"}</span>
                                 <span className="font-mono tabular-nums">{houseFeeFormatted}</span>
                             </div>
                         )}
@@ -1620,6 +1622,7 @@ function SwapCardInner({ shibHome = false }: { shibHome?: boolean }) {
                         />
 
                         <SwapShowMore
+                            feeAmount={houseFeeFormatted}
                             slippageBps={slippageBps} onSlippageChange={setSlippageBps}
                             quote={quote} price={price}
                             sellToken={sellToken} buyToken={buyToken}

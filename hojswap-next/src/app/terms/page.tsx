@@ -33,7 +33,7 @@ export default function TermsPage() {
         },
         {
           title: "Fees",
-          content: <><p>The interface displays applicable House fees before you authorize them. On eligible Ethereum routes marked “SHIB burn fee,” the 1% fee is deducted from SHIB sold or gross SHIB received and sent to the burn vault instead of the treasury. Direct transfers to the vault cannot be recovered. Native XRP Ledger swaps currently request a separate <strong>1% House fee in XRP after the swap validates</strong>. Network fees, liquidity-provider fees, bridge fees, wallet fees, token taxes, and other third-party charges may also apply.</p><p>Fees and fee mechanics may change prospectively. The transaction presented by your wallet is the final record you must review before approval.</p></>,
+          content: <><p>The interface displays applicable House fees before you authorize them. On eligible Ethereum routes marked “1% to SHIB Burn Vault,” the 1% fee is deducted from SHIB sold or gross SHIB received and sent to the burn vault instead of the treasury. Direct transfers to the vault cannot be recovered. Native XRP Ledger swaps currently request a separate <strong>1% House fee in XRP after the swap validates</strong>. Network fees, liquidity-provider fees, bridge fees, wallet fees, token taxes, and other third-party charges may also apply.</p><p>Fees and fee mechanics may change prospectively. The transaction presented by your wallet is the final record you must review before approval.</p></>,
         },
         {
           title: "Third-party services",

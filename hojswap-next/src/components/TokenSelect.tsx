@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { base } from "wagmi/chains";
-import { originalTokenLogo, Token, tokenId } from "@/lib/tokens";
+import { originalTokenLogo, Token, tokenId, dedupeTokens } from "@/lib/tokens";
 import { TokenLogo } from "@/components/TokenLogo";
+import { catalogPrices } from "@/lib/catalog-prices";
 
 const TOKEN_LOGOS: Record<string, string> = {
   ETH: "https://assets.coingecko.com/coins/images/279/standard/ethereum.png",
@@ -163,10 +164,11 @@ export function TokenSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
+  const prices = useMemo(() => catalogPrices(tokens), [tokens]);
 
   const options = useMemo(
     () =>
-      tokens
+      dedupeTokens(tokens)
         .map((t, registryIndex) => ({
           id: tokenId(t),
           symbol: t.symbol,
@@ -289,7 +291,7 @@ export function TokenSelect({
                 </span>
                 {option.token.providerListed && (
                   <span className="shrink-0 text-xs font-medium text-white/55">
-                    {formatTokenPrice(option.token.priceUsd)}
+                    {formatTokenPrice(prices.get(option.id))}
                   </span>
                 )}
               </button>

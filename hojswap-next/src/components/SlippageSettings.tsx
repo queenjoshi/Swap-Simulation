@@ -1,5 +1,6 @@
 "use client";
 import { useId, useState } from "react";
+import { MAX_SLIPPAGE_BPS as MAX_BPS } from "@/lib/swap-utils";
 
 const PRESETS = [
   { label: "0.5%", bps: 50 },
@@ -8,7 +9,6 @@ const PRESETS = [
 ] as const;
 
 const MIN_BPS = 1;
-const MAX_BPS = 5000;
 const STORAGE_KEY = "hojswap-slippage-bps";
 
 export function loadSlippageBps(): number {
@@ -40,6 +40,7 @@ export function SlippageSettings({
     const bps = Math.round(pct * 100);
     const clamped = Math.min(MAX_BPS, Math.max(MIN_BPS, bps));
     onChange(clamped);
+    setCustomInput(String(clamped / 100));
     if (typeof window !== "undefined") window.localStorage.setItem(STORAGE_KEY, String(clamped));
   }
 
@@ -86,7 +87,7 @@ export function SlippageSettings({
           Set
         </button>
       </div>
-      <p className="text-[11px] leading-relaxed text-white/40">Current: {displayPct}%. Range 0.01%–50%.</p>
+      <p className="text-[11px] leading-relaxed text-white/60">Current: {displayPct}%. Range 0.01%–5%. Higher values are capped at 5%.</p>
     </div>
   );
 

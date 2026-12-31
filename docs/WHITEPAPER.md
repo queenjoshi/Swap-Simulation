@@ -309,7 +309,7 @@ House of Joshi Swap has no protocol token, token sale, mining program, yield pro
 The dedicated router sends the entire 1% fee to the vault in SHIB instead of paying the treasury. This is not an extra charge. Only Ethereum mainnet SHIB paired with ETH, WETH, USDC or BONE qualifies in either direction. Bridges, other networks and standard House fee routes do not qualify.
 
 1. Visit https://swap.thehouseofjoshi.com/shib and check the campaign status. Connect on Ethereum and reserve ETH for gas.
-2. Select an eligible pair and amount. Confirm the quote says "SHIB burn fee" and review minimum output. Approve only the amount needed and confirm the swap.
+2. Select an eligible pair and amount. Confirm the quote says "1% to SHIB Burn Vault" and review minimum output. Approve only the amount needed and confirm the swap.
 3. Inspect the confirmed Ethereum receipt on Etherscan. Match the router's SHIB payment to the vault with the vault's transfer to the dead address. Approval alone is not a swap.
 
 Selling 1,000,000 SHIB routes 990,000 to liquidity and 10,000 to the vault. Buying a gross 1,000,000 SHIB pays the user 990,000 and routes 10,000 to the vault. The fee rounds up to the smallest SHIB unit. The minimum output is net of this fee.

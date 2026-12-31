@@ -87,6 +87,8 @@ export type QuoteResponse = {
 };
 
 export type PriceResponse = {
+  route?: QuoteResponse["route"];
+  hojswapRouter?: QuoteResponse["hojswapRouter"];
   shibVault?: string;
   shibOutputFee?: string;
   buyAmount?: string;
